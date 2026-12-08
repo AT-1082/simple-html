@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple HTML</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f8; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+    .card { background: white; padding: 32px 40px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); text-align: center; }
+    h1 { margin: 0 0 12px; color: #222; }
+    p { color: #555; }
+    button { margin-top: 16px; padding: 10px 20px; border: none; border-radius: 8px; background: #bb0a30; color: white; font-size: 16px; cursor: pointer; }
+    button:hover { background: #8f0825; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Hallo, Aaron!</h1>
+    <p>Das ist eine einfache HTML-Seite.</p>
+    <p>Klicks: <span id="count">0</span></p>
+    <button id="btn">Klick mich</button>
+  </div>
+  <script>
+    let n = 0;
+    document.getElementById('btn').addEventListener('click', () => {
+      n++;
+      document.getElementById('count').textContent = n;
+    });
+  </script>
+</body>
+</html>
