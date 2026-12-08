@@ -3,29 +3,95 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Simple HTML</title>
+  <title>Hallo Aaron</title>
   <style>
-    body { font-family: Arial, sans-serif; background: #f4f6f8; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-    .card { background: white; padding: 32px 40px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); text-align: center; }
-    h1 { margin: 0 0 12px; color: #222; }
-    p { color: #555; }
-    button { margin-top: 16px; padding: 10px 20px; border: none; border-radius: 8px; background: #bb0a30; color: white; font-size: 16px; cursor: pointer; }
-    button:hover { background: #8f0825; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #1a1a2e, #16213e 50%, #3a0a14);
+      color: #fff; padding: 20px;
+    }
+    .card {
+      width: 100%; max-width: 380px; text-align: center;
+      padding: 36px 28px; border-radius: 20px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+      animation: fadeIn .6s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+    .wave { font-size: 48px; display: inline-block; animation: wave 2s infinite; transform-origin: 70% 70%; }
+    @keyframes wave { 0%,60%,100% { transform: rotate(0); } 10%,30% { transform: rotate(14deg); } 20% { transform: rotate(-8deg); } }
+    h1 { margin: 8px 0 4px; font-size: 28px; }
+    .sub { margin: 0 0 24px; color: rgba(255,255,255,0.7); font-size: 14px; }
+    .count {
+      font-size: 64px; font-weight: 700; margin: 8px 0;
+      background: linear-gradient(90deg, #ff4d6d, #ffb703);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      transition: transform .15s;
+    }
+    .count.pop { transform: scale(1.25); }
+    .label { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.6); }
+    .msg { min-height: 22px; margin: 12px 0 0; font-size: 15px; color: #ffd166; }
+    .buttons { display: flex; gap: 10px; margin-top: 22px; }
+    button {
+      flex: 1; padding: 12px; font-size: 15px; font-weight: 600;
+      border: none; border-radius: 12px; cursor: pointer;
+      transition: transform .1s, box-shadow .2s, background .2s;
+    }
+    button:active { transform: scale(0.95); }
+    button:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+    .primary { background: linear-gradient(90deg, #bb0a30, #ff4d6d); color: #fff; box-shadow: 0 6px 18px rgba(187,10,48,0.5); }
+    .primary:hover { box-shadow: 0 8px 24px rgba(255,77,109,0.6); }
+    .ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+    .ghost:hover { background: rgba(255,255,255,0.2); }
+    .footer { margin-top: 24px; font-size: 12px; color: rgba(255,255,255,0.4); }
   </style>
 </head>
 <body>
   <div class="card">
+    <div class="wave">👋</div>
     <h1>Hallo, Aaron!</h1>
-    <p>Das ist eine einfache HTML-Seite.</p>
-    <p>Klicks: <span id="count">0</span></p>
-    <button id="btn">Klick mich</button>
+    <p class="sub">Meine erste Seite auf GitHub Pages</p>
+
+    <div class="label">Klicks</div>
+    <div class="count" id="count" aria-live="polite">0</div>
+    <p class="msg" id="msg"></p>
+
+    <div class="buttons">
+      <button type="button" class="primary" id="btn">Klick mich</button>
+      <button type="button" class="ghost" id="reset">Zurücksetzen</button>
+    </div>
+
+    <div class="footer" id="time"></div>
   </div>
+
   <script>
     let n = 0;
-    document.getElementById('btn').addEventListener('click', () => {
-      n++;
-      document.getElementById('count').textContent = n;
-    });
+    const countEl = document.getElementById('count');
+    const msgEl = document.getElementById('msg');
+    const msgs = { 5: 'Weiter so! 💪', 10: 'Schon 10! 🔥', 25: 'Klick-Profi! 🚀', 50: 'Unglaublich! 🏆', 100: 'Legende! 👑' };
+
+    function update() {
+      countEl.textContent = n;
+      countEl.classList.add('pop');
+      setTimeout(() => countEl.classList.remove('pop'), 150);
+      if (msgs[n]) msgEl.textContent = msgs[n];
+      if (n === 0) msgEl.textContent = '';
+    }
+
+    document.getElementById('btn').addEventListener('click', () => { n++; update(); });
+    document.getElementById('reset').addEventListener('click', () => { n = 0; update(); });
+
+    function clock() {
+      const d = new Date();
+      document.getElementById('time').textContent = d.toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: 'long' }) + ' · ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    }
+    clock();
+    setInterval(clock, 30000);
   </script>
 </body>
 </html>
