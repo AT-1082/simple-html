@@ -1,0 +1,58 @@
+name: Add multilingual Travel Together login
+on:
+  push:
+    paths: ['.github/workflows/add-travel-login.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  add-login:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add independent login panel without changing existing travel logic
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('index.html');s=p.read_text()
+          assert '<main id="app"></main>' in s
+          assert 'id="travel-auth"' not in s
+          extra='''<section id="travel-auth" class="card" style="max-width:520px;margin:0 auto 18px"><h2 id="auth-title">Anmelden</h2><div id="auth-form"><label id="auth-email-label" for="auth-email">E-Mail</label><input id="auth-email" type="email" autocomplete="email"><label id="auth-password-label" for="auth-password">Passwort</label><input id="auth-password" type="password" minlength="6" autocomplete="current-password"><div class="actions" style="margin-top:12px"><button id="auth-signin" type="button">Anmelden</button><button id="auth-signup" class="subtle" type="button">Registrieren</button></div></div><div id="auth-user" hidden><p id="auth-identity"></p><button id="auth-signout" type="button">Abmelden</button></div><p id="auth-message" class="muted" role="status" aria-live="polite"></p><p id="auth-local-note" class="muted">Reisen bleiben vorerst nur in diesem Browser gespeichert.</p></section>'''
+          s=s.replace('<main id="app"></main>',extra+'<main id="app"></main>',1)
+          script='''<script>
+          (()=>{
+          const BASE='https://<scrubbed-url-domain>',KEY='sb_publishable_LK9OLOfWC0KaT3sNB0jJHw_ocghR6j7';
+          const $=id=>document.getElementById(id);
+          const labels={de:['Anmelden','E-Mail','Passwort','Anmelden','Registrieren','Abmelden','Reisen bleiben vorerst nur in diesem Browser gespeichert.','Bitte E-Mail und Passwort (mindestens 6 Zeichen) eingeben.','Bestätigungs-E-Mail prüfen und danach anmelden.','Angemeldet als ','Anmeldung fehlgeschlagen: '],en:['Sign in','Email','Password','Sign in','Sign up','Sign out','Trips are still stored only in this browser.','Enter email and password (at least 6 characters).','Check your confirmation email, then sign in.','Signed in as ','Login failed: '],id:['Masuk','Email','Password','Masuk','Daftar','Keluar','Trip masih disimpan di browser ini saja.','Masukkan email dan password (minimal 6 karakter).','Cek email konfirmasi, lalu masuk.','Masuk sebagai ','Login gagal: ']};
+          let session=null;
+          const lang=()=>document.documentElement.lang in labels?document.documentElement.lang:'de';
+          function translate(){const a=labels[lang()];['auth-title','auth-email-label','auth-password-label','auth-signin','auth-signup','auth-signout','auth-local-note'].forEach((id,i)=>$(id).textContent=a[[0,1,2,3,4,5,6][i]]);if(session?.user)$('auth-identity').textContent=a[9]+session.user.email}
+          function display(){const yes=!!session?.access_token;$('auth-form').hidden=yes;$('auth-user').hidden=!yes;translate()}
+          function saveSession(s){session=s;try{if(s)localStorage.setItem('tt-auth-session',JSON.stringify(s));else localStorage.removeItem('tt-auth-session')}catch(e){}display()}
+          async function req(path,body,token){const r=await fetch(BASE+path,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,...(token?{'Authorization':'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});let data={};try{data=await r.json()}catch(e){}if(!r.ok)throw Error(data.msg||data.error_description||data.message||r.statusText);return data}
+          async function action(mode){const email=$('auth-email').value.trim(),password=$('auth-password').value,a=labels[lang()];if(!email||password.length<6){$('auth-message').textContent=a[7];return}['auth-signin','auth-signup'].forEach(id=>$(id).disabled=true);try{const data=await req(mode==='signup'?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{email,password});if(data.access_token&&data.user){saveSession(data);$('auth-message').textContent=''}else $('auth-message').textContent=a[8]}catch(e){$('auth-message').textContent=a[10]+e.message}finally{['auth-signin','auth-signup'].forEach(id=>$(id).disabled=false)}}
+          $('auth-signin').addEventListener('click',()=>action('signin'));$('auth-signup').addEventListener('click',()=>action('signup'));
+          $('auth-signout').addEventListener('click',async()=>{try{if(session?.access_token)await req('/auth/v1/logout',null,session.access_token)}catch(e){}saveSession(null);$('auth-message').textContent=''});
+          document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setTimeout(translate,0)));
+          try{session=JSON.parse(localStorage.getItem('tt-auth-session')||'null')}catch(e){}
+          display();
+          if(session?.access_token){fetch(BASE+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+session.access_token}}).then(async r=>{if(!r.ok){saveSession(null);return}const u=await r.json();session.user=u;display()}).catch(()=>{})}
+          })();
+          </script>'''
+          assert s.count('</body>')==1
+          s=s.replace('</body>',script+'</body>',1)
+          p.write_text(s)
+          scripts=re.findall(r'<script>(.*?)</script>',s,re.S)
+          assert len(scripts)==2
+          for i,code in enumerate(scripts):Path(f'/tmp/travel-{i}.js').write_text(code)
+          PY
+          node --check /tmp/travel-0.js
+          node --check /tmp/travel-1.js
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git diff --cached --quiet || git commit -m 'Add DE EN ID login panel with Supabase Auth'
+          git push
