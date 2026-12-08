@@ -1,97 +1,112 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hallo Aaron</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; min-height: 100vh;
-      font-family: 'Segoe UI', Arial, sans-serif;
-      display: flex; align-items: center; justify-content: center;
-      background: linear-gradient(135deg, #1a1a2e, #16213e 50%, #3a0a14);
-      color: #fff; padding: 20px;
-    }
-    .card {
-      width: 100%; max-width: 380px; text-align: center;
-      padding: 36px 28px; border-radius: 20px;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.15);
-      backdrop-filter: blur(12px);
-      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
-      animation: fadeIn .6s ease;
-    }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
-    .wave { font-size: 48px; display: inline-block; animation: wave 2s infinite; transform-origin: 70% 70%; }
-    @keyframes wave { 0%,60%,100% { transform: rotate(0); } 10%,30% { transform: rotate(14deg); } 20% { transform: rotate(-8deg); } }
-    h1 { margin: 8px 0 4px; font-size: 28px; }
-    .sub { margin: 0 0 24px; color: rgba(255,255,255,0.7); font-size: 14px; }
-    .count {
-      font-size: 64px; font-weight: 700; margin: 8px 0;
-      background: linear-gradient(90deg, #ff4d6d, #ffb703);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-      transition: transform .15s;
-    }
-    .count.pop { transform: scale(1.25); }
-    .label { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.6); }
-    .msg { min-height: 22px; margin: 12px 0 0; font-size: 15px; color: #ffd166; }
-    .buttons { display: flex; gap: 10px; margin-top: 22px; }
-    button {
-      flex: 1; padding: 12px; font-size: 15px; font-weight: 600;
-      border: none; border-radius: 12px; cursor: pointer;
-      transition: transform .1s, box-shadow .2s, background .2s;
-    }
-    button:active { transform: scale(0.95); }
-    button:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
-    .primary { background: linear-gradient(90deg, #bb0a30, #ff4d6d); color: #fff; box-shadow: 0 6px 18px rgba(187,10,48,0.5); }
-    .primary:hover { box-shadow: 0 8px 24px rgba(255,77,109,0.6); }
-    .ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
-    .ghost:hover { background: rgba(255,255,255,0.2); }
-    .footer { margin-top: 24px; font-size: 12px; color: rgba(255,255,255,0.4); }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Travel Together</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(135deg,#1a1a2e,#16213e 50%,#3a0a14);color:#fff;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.logo{font-size:24px;font-weight:700}
+.logo span{background:linear-gradient(90deg,#ff4d6d,#ffb703);-webkit-background-clip:text;background-clip:text;color:transparent}
+.langs button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer;margin-left:4px}
+.langs button.on{background:#bb0a30;border-color:#bb0a30}
+.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:18px;margin-bottom:14px;backdrop-filter:blur(10px)}
+h2{margin:0 0 12px;font-size:20px}
+input,select{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;font-size:15px;margin-bottom:8px}
+select option{color:#000}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+.btn{padding:10px 16px;border:none;border-radius:10px;cursor:pointer;font-weight:600;font-size:15px;background:linear-gradient(90deg,#bb0a30,#ff4d6d);color:#fff}
+.btn.ghost{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25)}
+.btn.small{padding:6px 10px;font-size:13px}
+.btn:focus-visible,input:focus-visible{outline:3px solid #ffd166}
+.trip{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.trip:hover{background:rgba(255,255,255,.14)}
+.muted{color:rgba(255,255,255,.6);font-size:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-weight:600}
+.tabs button.on{background:#bb0a30;border-color:#bb0a30}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.item:last-child{border:none}
+.badge{font-size:12px;padding:3px 8px;border-radius:20px;cursor:pointer;border:none;color:#fff;font-weight:600}
+.s0{background:#7b2cbf}.s1{background:#f77f00}.s2{background:#2a9d8f}
+.vote{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:20px;padding:3px 10px;cursor:pointer}
+.vote.on{background:#ff4d6d;border-color:#ff4d6d}
+.del{background:none;border:none;color:rgba(255,255,255,.5);cursor:pointer;font-size:16px}
+.total{font-size:28px;font-weight:700;color:#ffd166}
+.chip{display:inline-block;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:20px;margin:3px;font-size:14px}
+.empty{text-align:center;color:rgba(255,255,255,.5);padding:14px}
+</style>
 </head>
 <body>
-  <div class="card">
-    <div class="wave">👋</div>
-    <h1>Hallo, Aaron!</h1>
-    <p class="sub">Meine erste Seite auf GitHub Pages</p>
-
-    <div class="label">Klicks</div>
-    <div class="count" id="count" aria-live="polite">0</div>
-    <p class="msg" id="msg"></p>
-
-    <div class="buttons">
-      <button type="button" class="primary" id="btn">Klick mich</button>
-      <button type="button" class="ghost" id="reset">Zurücksetzen</button>
-    </div>
-
-    <div class="footer" id="time"></div>
-  </div>
-
-  <script>
-    let n = 0;
-    const countEl = document.getElementById('count');
-    const msgEl = document.getElementById('msg');
-    const msgs = { 5: 'Weiter so! 💪', 10: 'Schon 10! 🔥', 25: 'Klick-Profi! 🚀', 50: 'Unglaublich! 🏆', 100: 'Legende! 👑' };
-
-    function update() {
-      countEl.textContent = n;
-      countEl.classList.add('pop');
-      setTimeout(() => countEl.classList.remove('pop'), 150);
-      if (msgs[n]) msgEl.textContent = msgs[n];
-      if (n === 0) msgEl.textContent = '';
-    }
-
-    document.getElementById('btn').addEventListener('click', () => { n++; update(); });
-    document.getElementById('reset').addEventListener('click', () => { n = 0; update(); });
-
-    function clock() {
-      const d = new Date();
-      document.getElementById('time').textContent = d.toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: 'long' }) + ' · ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-    }
-    clock();
-    setInterval(clock, 30000);
-  </script>
+<div class="wrap">
+<header>
+<div class="logo">✈️ <span>Travel Together</span></div>
+<div class="langs"><button data-l="de">DE</button><button data-l="en">EN</button><button data-l="id">ID</button></div>
+</header>
+<div id="app"></div>
+</div>
+<script>
+const T={
+de:{me:'Dein Name',trips:'Meine Reisen',newTrip:'Neue Reise',tripName:'Reiseziel, z.B. Wien',from:'Von',to:'Bis',create:'Erstellen',noTrips:'Noch keine Reisen',back:'← Zurück',plan:'Planung',schedule:'Termine',budget:'Budget',members:'Teilnehmer',idea:'Vorschlag, z.B. Schloss Schönbrunn',add:'Hinzufügen',st:['Idee','Fast entschieden','Festgelegt'],when:'Was?',date:'Datum',time:'Uhrzeit',place:'Ort',what:'Ausgabe',amount:'Betrag €',paidBy:'Bezahlt von',total:'Gesamt',perPerson:'pro Person',name:'Name',delTrip:'Reise löschen',sure:'Wirklich löschen?',empty:'Noch nichts hier',hint:'Daten werden vorerst nur in diesem Browser gespeichert.'},
+en:{me:'Your name',trips:'My trips',newTrip:'New trip',tripName:'Destination, e.g. Vienna',from:'From',to:'To',create:'Create',noTrips:'No trips yet',back:'← Back',plan:'Planning',schedule:'Schedule',budget:'Budget',members:'Members',idea:'Suggestion, e.g. Schönbrunn Palace',add:'Add',st:['Idea','Almost decided','Confirmed'],when:'What?',date:'Date',time:'Time',place:'Place',what:'Expense',amount:'Amount €',paidBy:'Paid by',total:'Total',perPerson:'per person',name:'Name',delTrip:'Delete trip',sure:'Really delete?',empty:'Nothing here yet',hint:'Data is only saved in this browser for now.'},
+id:{me:'Nama kamu',trips:'Trip saya',newTrip:'Trip baru',tripName:'Tujuan, mis. Wina',from:'Dari',to:'Sampai',create:'Buat',noTrips:'Belum ada trip',back:'← Kembali',plan:'Rencana',schedule:'Jadwal',budget:'Budget',members:'Anggota',idea:'Usulan, mis. Istana Schönbrunn',add:'Tambah',st:['Ide','Hampir jadi','Jadi'],when:'Apa?',date:'Tanggal',time:'Jam',place:'Lokasi',what:'Pengeluaran',amount:'Jumlah €',paidBy:'Dibayar oleh',total:'Total',perPerson:'per orang',name:'Nama',delTrip:'Hapus trip',sure:'Yakin hapus?',empty:'Belum ada apa-apa',hint:'Data untuk sementara cuma disimpan di browser ini.'}};
+let S=JSON.parse(localStorage.getItem('tt')||'null')||{lang:'de',me:'',trips:[]};
+let cur=null,tab='plan';
+const app=document.getElementById('app');
+const save=()=>localStorage.setItem('tt',JSON.stringify(S));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const t=()=>T[S.lang];
+const val=i=>document.getElementById(i).value.trim();
+function render(){
+ document.documentElement.lang=S.lang;
+ document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===S.lang));
+ cur?renderTrip():renderHome();
+}
+function renderHome(){
+ const L=t();
+ app.innerHTML=`<div class="card"><label class="muted">${L.me}</label><input id="me" value="${esc(S.me)}" placeholder="Aaron"></div>
+<div class="card"><h2>${L.newTrip}</h2><input id="tn" placeholder="${L.tripName}"><div class="row"><div><label class="muted">${L.from}</label><input type="date" id="tf"></div><div><label class="muted">${L.to}</label><input type="date" id="tt"></div></div><button class="btn" id="mk">${L.create}</button></div>
+<h2>${L.trips}</h2>${S.trips.length?S.trips.map(x=>`<div class="card trip" data-id="${x.id}"><div><b>${esc(x.name)}</b><div class="muted">${x.from||''}${x.to?' – '+x.to:''}</div></div><div class="muted">👥 ${x.members.length}</div></div>`).join(''):`<div class="card empty">${L.noTrips}</div>`}
+<p class="muted" style="text-align:center">${L.hint}</p>`;
+ document.getElementById('me').oninput=e=>{S.me=e.target.value;save()};
+ document.getElementById('mk').onclick=()=>{const n=val('tn');if(!n)return;S.trips.unshift({id:id(),name:n,from:val('tf'),to:val('tt'),members:S.me?[S.me]:[],plans:[],events:[],costs:[]});save();render()};
+ app.querySelectorAll('.trip').forEach(el=>el.onclick=()=>{cur=el.dataset.id;tab='plan';render()});
+}
+function renderTrip(){
+ const L=t(),tr=S.trips.find(x=>x.id===cur);if(!tr){cur=null;return render()}
+ const me=S.me||'?';let body='';
+ if(tab==='plan'){
+  body=`<div class="row"><input id="pi" placeholder="${L.idea}"><button class="btn" id="pa" style="flex:0">${L.add}</button></div>`+(tr.plans.length?tr.plans.slice().sort((a,b)=>b.votes.length-a.votes.length).map(p=>`<div class="item"><div><b>${esc(p.text)}</b><div class="muted">${p.votes.map(esc).join(', ')}</div></div><div style="display:flex;gap:6px;align-items:center"><button class="badge s${p.st}" data-st="${p.id}">${L.st[p.st]}</button><button class="vote ${p.votes.includes(me)?'on':''}" data-v="${p.id}">❤️ ${p.votes.length}</button><button class="del" data-dp="${p.id}">✕</button></div></div>`).join(''):`<div class="empty">${L.empty}</div>`);
+ }else if(tab==='schedule'){
+  body=`<input id="ew" placeholder="${L.when}"><div class="row"><input type="date" id="ed"><input type="time" id="et"><input id="el" placeholder="${L.place}"></div><button class="btn" id="ea">${L.add}</button>`+(tr.events.length?tr.events.slice().sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t)).map(e=>`<div class="item"><div><b>${esc(e.w)}</b><div class="muted">📅 ${e.d||'-'} ${e.t?'· 🕒 '+e.t:''} ${e.l?'· 📍 '+esc(e.l):''}</div></div><button class="del" data-de="${e.id}">✕</button></div>`).join(''):`<div class="empty">${L.empty}</div>`);
+ }else if(tab==='budget'){
+  const sum=tr.costs.reduce((a,c)=>a+c.a,0),n=Math.max(tr.members.length,1);
+  body=`<div class="total">${sum.toFixed(2)} €</div><div class="muted" style="margin-bottom:12px">${L.total} · ${(sum/n).toFixed(2)} € ${L.perPerson}</div><div class="row"><input id="cw" placeholder="${L.what}"><input type="number" min="0" step="0.01" id="ca" placeholder="${L.amount}"><select id="cp">${(tr.members.length?tr.members:[me]).map(m=>`<option>${esc(m)}</option>`).join('')}</select></div><button class="btn" id="cadd">${L.add}</button>`+(tr.costs.length?tr.costs.map(c=>`<div class="item"><div><b>${esc(c.w)}</b><div class="muted">${L.paidBy}: ${esc(c.p)}</div></div><div><b>${c.a.toFixed(2)} €</b> <button class="del" data-dc="${c.id}">✕</button></div></div>`).join(''):`<div class="empty">${L.empty}</div>`);
+ }else{
+  body=`<div class="row"><input id="mn" placeholder="${L.name}"><button class="btn" id="ma" style="flex:0">${L.add}</button></div><div>${tr.members.map((m,i)=>`<span class="chip">👤 ${esc(m)} <button class="del" data-dm="${i}">✕</button></span>`).join('')||`<div class="empty">${L.empty}</div>`}</div><hr style="border-color:rgba(255,255,255,.1);margin:18px 0"><button class="btn ghost" id="dt">🗑️ ${L.delTrip}</button>`;
+ }
+ app.innerHTML=`<button class="btn ghost small" id="bk">${L.back}</button><div class="card" style="margin-top:12px"><h2>✈️ ${esc(tr.name)}</h2><div class="muted">${tr.from||''}${tr.to?' – '+tr.to:''}</div></div><div class="tabs">${['plan','schedule','budget','members'].map(k=>`<button data-t="${k}" class="${tab===k?'on':''}">${L[k]}</button>`).join('')}</div><div class="card">${body}</div>`;
+ const on=(sel,fn)=>{const e=document.getElementById(sel);if(e)e.onclick=fn};
+ document.getElementById('bk').onclick=()=>{cur=null;render()};
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+ on('pa',()=>{const v=val('pi');if(!v)return;tr.plans.push({id:id(),text:v,st:0,votes:[]});save();render()});
+ app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const p=tr.plans.find(x=>x.id===b.dataset.st);p.st=(p.st+1)%3;save();render()});
+ app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const p=tr.plans.find(x=>x.id===b.dataset.v);const i=p.votes.indexOf(me);i<0?p.votes.push(me):p.votes.splice(i,1);save();render()});
+ app.querySelectorAll('[data-dp]').forEach(b=>b.onclick=()=>{tr.plans=tr.plans.filter(x=>x.id!==b.dataset.dp);save();render()});
+ on('ea',()=>{const w=val('ew');if(!w)return;tr.events.push({id:id(),w,d:val('ed'),t:val('et'),l:val('el')});save();render()});
+ app.querySelectorAll('[data-de]').forEach(b=>b.onclick=()=>{tr.events=tr.events.filter(x=>x.id!==b.dataset.de);save();render()});
+ on('cadd',()=>{const w=val('cw'),a=parseFloat(val('ca'));if(!w||!isFinite(a)||a<0)return;tr.costs.push({id:id(),w,a,p:document.getElementById('cp').value});save();render()});
+ app.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>{tr.costs=tr.costs.filter(x=>x.id!==b.dataset.dc);save();render()});
+ on('ma',()=>{const v=val('mn');if(!v||tr.members.includes(v))return;tr.members.push(v);save();render()});
+ app.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{tr.members.splice(+b.dataset.dm,1);save();render()});
+ on('dt',()=>{if(confirm(L.sure)){S.trips=S.trips.filter(x=>x.id!==cur);cur=null;save();render()}});
+}
+document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;save();render()});
+render();
+</script>
 </body>
 </html>
