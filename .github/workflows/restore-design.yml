@@ -1,0 +1,33 @@
+name: Restore previous Travel Together design
+on:
+  push:
+    paths:
+      - '.github/workflows/restore-design.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore the previous design
+        run: |
+          git show 2566ed2391823a3abadb6af82e0ccdf0bf0f97e3:index.html > index.html
+          python3 - <<'PY'
+          import re
+          s=open('index.html',encoding='utf-8').read()
+          m=re.search(r'<script>(.*?)</script>',s,re.S)
+          assert m, 'Script missing'
+          open('/tmp/travel.js','w').write(m.group(1))
+          PY
+          node --check /tmp/travel.js
+      - name: Commit restored design
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git diff --cached --quiet || git commit -m 'Restore Travel Together previous design'
+          git push
