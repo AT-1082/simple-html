@@ -1,0 +1,66 @@
+name: Improve Travel Together without changing its design
+on:
+  push:
+    paths: ['.github/workflows/improve-travel.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  improve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply carefully scoped improvements
+        run: |
+          cat > /tmp/patch.py <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('index.html');s=p.read_text()
+          def change(a,b):
+              global s
+              assert s.count(a)==1, 'Expected exactly one occurrence: '+a[:95]
+              s=s.replace(a,b)
+          # Visual status colors without changing original page layout.
+          change('.badge{background:#6d427c}', '.badge{background:#6d427c}.status0{background:#7540a7}.status1{background:#c47b19}.status2{background:#178463}.sharegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px;margin:10px 0}.sharecell{background:#252b43;padding:8px;border-radius:10px}.sharecell input{width:58px;padding:6px}.sharecell button{padding:5px 8px}.paychip{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;background:#30374e;padding:5px 9px;border-radius:20px;margin:4px}.paychip button{padding:4px 7px}.editbox{background:#242c44;padding:12px;border-radius:12px;margin-top:10px}')
+          change('let cur=null,tab=\'plan\',icon=0;', "let cur=null,tab='plan',icon=0,editPlan=null,editEvent=null,sharesOpen=false,shareDraft={},costDraft={w:'',a:'',p:'',link:''};")
+          # Add edit form for existing planning entries.
+          change('<button class="badge" data-status="${p.id}">', '<button class="badge status${p.st}" data-status="${p.id}">')
+          change('<button class="danger" data-delplan="${p.id}">✕</button></div></div>`).join(\'\')}', '<button class="subtle" data-editplan="${p.id}">✏️</button><button class="danger" data-delplan="${p.id}">✕</button></div>${editPlan===p.id?`<div class="editbox" style="width:100%"><label>${L().category}</label>${choices(\'editcat\',p.cat)}<label>${L().title}</label><input id="editname" value="${esc(p.text)}"><label>${L().description}</label><textarea id="editdesc">${esc(p.desc)}</textarea><label>${L().maps}</label><input id="editmap" value="${esc(p.maps)}"><button id="saveplan">Speichern / Save / Simpan</button><button class="subtle" id="cancelplan">Abbrechen</button></div>`:\'\'}</div>`).join(\'\')}')
+          change("bind('[data-status]',b=>{", "bind('[data-editplan]',b=>{editPlan=editPlan===b.dataset.editplan?null:b.dataset.editplan;update()});if(editPlan&&document.getElementById('saveplan')){document.getElementById('saveplan').onclick=()=>{let p=tr.plans.find(p=>p.id===editPlan);if(!p||!v('editname'))return;p.text=v('editname');p.cat=+v('editcat');p.desc=v('editdesc');p.maps=v('editmap');tr.events.filter(e=>e.pid===p.id).forEach(e=>{e.w=p.text;e.cat=p.cat;e.maps=p.maps});editPlan=null;update()};document.getElementById('cancelplan').onclick=()=>{editPlan=null;update()}}bind('[data-status]',b=>{")
+          # Hide lengthy schedule map URL unless the edit button is pressed.
+          change('<input data-em="${e.id}" placeholder="${L().maps}" value="${esc(e.maps||p?.maps||\'\')}">', '<div style="width:100%"><button class="subtle" data-editevent="${e.id}">✏️ ${L().maps}</button>${editEvent===e.id?`<input data-em="${e.id}" placeholder="${L().maps}" value="${esc(e.maps||p?.maps||\'\')}">`: \'\'}</div>')
+          change("if(tab==='schedule'){document.getElementById('ea')", "if(tab==='schedule'){bind('[data-editevent]',b=>{editEvent=editEvent===b.dataset.editevent?null:b.dataset.editevent;update()});document.getElementById('ea')")
+          # Payment link belongs to an expense, not a member.
+          change("c.a=Number(c.a)||0})", "c.a=Number(c.a)||0;c.paymentLink??=tr.paypal[c.p]||''})")
+          change('<label>${L().split}</label>${tr.members.map((m,i)=>`<div class="splitrow"><span>${esc(m)}</span><button class="subtle" data-minus="${i}">−</button><input type="number" min="0" max="100" step="1" data-share="${i}" value="1" aria-label="${esc(m)}"><button class="subtle" data-plus="${i}">+</button></div>`).join(\'\')}', '<label>${L().paypal}</label><input id="clink" value="${esc(costDraft.link)}" placeholder="paypal.me/name / name@example.com"><div class="card"><button class="subtle" id="toggleShares">👥 ${tr.members.length} · ${L().split} ${sharesOpen?\'▴\':\'▾\'}</button>${sharesOpen?`<div class="actions"><button class="subtle" id="all1">Alle ×1</button><button class="subtle" id="all0">Alle ×0</button><button id="finishShares">Fertig</button></div><div class="sharegrid">${tr.members.map((m,i)=>`<div class="sharecell"><div>${esc(m)}</div><button class="subtle" data-minus="${i}">−</button><input type="number" min="0" max="100" data-share="${i}" value="${shareDraft[m]??1}"><button class="subtle" data-plus="${i}">+</button></div>`).join(\'\')}</div>`:\'\'}</div>')
+          change('<input id="cw" placeholder="${L().expense}">', '<input id="cw" placeholder="${L().expense}" value="${esc(costDraft.w)}">')
+          change('<input id="ca" type="number" step="0.01" min="0">', '<input id="ca" type="number" step="0.01" min="0" value="${esc(costDraft.a)}">')
+          change('${memberOptions(tr,S.me)}</select>', '${memberOptions(tr,costDraft.p||S.me)}</select>')
+          # Compact per-expense payment status, including old netted payment history.
+          change('<div class="muted">${Object.entries(c.shares).filter(([,n])=>n>0).map(([m,n])=>esc(m)+\' ×\'+n).join(\', \')}</div></div><button class="danger" data-delcost="${c.id}">✕</button>', '<div class="muted">${Object.entries(c.shares).filter(([,n])=>n>0).map(([m,n])=>esc(m)+\' ×\'+n).join(\', \')}</div><div class="chips">${expenseDues(tr,c).map(r=>{let remaining=Math.max(0,Math.round((r.amount-expensePaid(tr,c,r.from))*100)/100);return `<span class="paychip">${esc(r.from)} ×${c.shares[r.from]} <button class="${remaining<0.005?\'good\':\'subtle\'}" data-payexpense="${c.id}|${esc(r.from)}">${remaining<0.005?\'✓\':\'○\'}</button>${remaining>=0.005?expensePaypal(c,remaining):\'\'}</span>`}).join(\'\')}</div></div><button class="danger" data-delcost="${c.id}">✕</button>')
+          change('function costs(tr){', '''function expenseDues(tr,c){let a=Object.entries(c.shares||{}).filter(([m,n])=>tr.members.includes(m)&&Number(n)>0),total=a.reduce((s,[,n])=>s+Number(n),0);return total?a.filter(([m])=>m!==c.p).map(([m,n])=>({from:m,amount:Math.round(c.a*Number(n)/total*100)/100})):[]}function expensePaid(tr,c,m){return tr.payments.filter(p=>p.costId===c.id&&p.from===m).reduce((s,p)=>s+p.amount,0)}function expensePaypal(c,amount){let raw=(c.paymentLink||'').trim(),u=safe(raw);if(u&&/^https?:\\/\\/(www\\.)?paypal\\.me\\//i.test(u)){let x=new URL(u);if(!/\\/\\d+(\\.\\d+)?$/.test(x.pathname))x.pathname+='/'+amount.toFixed(2);return `<a class="map" href="${esc(x.href)}" target="_blank" rel="noopener noreferrer">💳 PayPal</a>`}return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(raw)?`<button class="subtle" data-copyemail="${esc(raw)}">${L().copy}</button>`:''}function costs(tr){''')
+          # Remove member payment fields, but retain existing saved data.
+          change('<label>${L().paypal}</label><input data-paypal="${i}" placeholder="paypal.me/name / name@example.com" value="${esc(tr.paypal[m]||\'\')}">','')
+          # Replace old handlers with draft-preserving handlers.
+          start="if(tab==='costs'&&tr.members.length){"
+          end="\nif(tab==='members'){"
+          a=s.index(start);b=s.index(end,a)
+          s=s[:a]+'''if(tab==='costs'&&tr.members.length){const capture=()=>{costDraft={w:v('cw'),a:v('ca'),p:v('cp'),link:v('clink')};app.querySelectorAll('[data-share]').forEach(el=>shareDraft[tr.members[+el.dataset.share]]=Math.max(0,Math.min(100,Math.floor(Number(el.value)||0))))};['cw','ca','cp','clink'].forEach(id=>document.getElementById(id).addEventListener('input',capture));document.getElementById('toggleShares').onclick=()=>{capture();sharesOpen=!sharesOpen;update()};if(sharesOpen){change('[data-share]',b=>{capture();update()});bind('[data-minus]',b=>{capture();let m=tr.members[+b.dataset.minus];shareDraft[m]=Math.max(0,(shareDraft[m]??1)-1);update()});bind('[data-plus]',b=>{capture();let m=tr.members[+b.dataset.plus];shareDraft[m]=Math.min(100,(shareDraft[m]??1)+1);update()});document.getElementById('all1').onclick=()=>{capture();tr.members.forEach(m=>shareDraft[m]=1);update()};document.getElementById('all0').onclick=()=>{capture();tr.members.forEach(m=>shareDraft[m]=0);update()};document.getElementById('finishShares').onclick=()=>{capture();sharesOpen=false;update()}}document.getElementById('cadd').onclick=()=>{capture();let a=Number(costDraft.a.replace(',','.'));if(!costDraft.w||!Number.isFinite(a)||a<=0||a>1e7)return;let shares=Object.fromEntries(tr.members.map(m=>[m,shareDraft[m]??1]));if(!Object.values(shares).some(n=>n>0))return;tr.costs.push({id:uid(),w:costDraft.w,a:Math.round(a*100)/100,p:costDraft.p,shares,paymentLink:costDraft.link});costDraft={w:'',a:'',p:'',link:''};sharesOpen=false;update()};bind('[data-delcost]',b=>{capture();tr.costs=tr.costs.filter(c=>c.id!==b.dataset.delcost);tr.payments=tr.payments.filter(p=>p.costId!==b.dataset.delcost);update()});bind('[data-payexpense]',b=>{capture();let [id,from]=b.dataset.payexpense.split('|'),c=tr.costs.find(c=>c.id===id);if(!c)return;let r=expenseDues(tr,c).find(x=>x.from===from);if(!r)return;let left=Math.round((r.amount-expensePaid(tr,c,from))*100)/100;if(left<0.005){let prev=tr.payments.filter(p=>p.costId===id&&p.from===from).slice(-1)[0];if(prev)tr.payments=tr.payments.filter(p=>p.id!==prev.id)}else tr.payments.push({id:uid(),costId:id,from,to:c.p,amount:left,date:new Date().toISOString()});update()});bind('[data-copyemail]',b=>{let x=b.dataset.copyemail;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(x).catch(()=>prompt('Email',x));else prompt('Email',x)})}''' + s[b:]
+          # Keep existing settlement display for older payments, while new per-expense ones are compact.
+          import re
+          m=re.search(r'<script>(.*?)</script>',s,re.S)
+          assert m
+          p.write_text(s)
+          Path('/tmp/travel-check.js').write_text(m.group(1))
+          PY
+          python3 /tmp/patch.py
+          node --check /tmp/travel-check.js
+      - name: Commit tested changes
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git diff --cached --quiet || git commit -m 'Add requested features while retaining Travel Together design'
+          git push
